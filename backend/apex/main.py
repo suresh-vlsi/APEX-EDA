@@ -1,4 +1,4 @@
-import json, re, hashlib, shutil, subprocess, os
+﻿import json, re, hashlib, shutil, subprocess, os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,7 +9,7 @@ from .adapters import ADAPTERS
 from .runner import run_stage
 from . import physical
 
-app=FastAPI(title="APEX EDA",version="3.0.0")
+app=FastAPI(title="APEX EDA",version="3.0.1")
 app.add_middleware(CORSMiddleware,allow_origins=["http://localhost:1420","http://127.0.0.1:1420","http://localhost:1421","http://127.0.0.1:1421","http://localhost:1422","http://127.0.0.1:1422","http://localhost:1423","http://127.0.0.1:1423","tauri://localhost","http://tauri.localhost"],allow_methods=["GET","POST","PUT","DELETE"],allow_headers=["Content-Type"])
 EXT={".v",".sv",".vh",".svh",".sdc",".json",".md",".txt"}
 
@@ -64,7 +64,7 @@ def safe_directory(root:Path,rel:str)->Path:
     return p
 
 @app.get("/health")
-def health(): return {"ok":True,"version":"3.0.0"}
+def health(): return {"ok":True,"version":"3.0.1"}
 @app.get("/tools")
 def get_tools(): return tools.detect()
 
@@ -293,7 +293,7 @@ def project_preflight(pid:int, request:PreflightReq):
         if missing: issues.append({"stage":stage,"type":"tools","message":"Missing executables: "+", ".join(missing)})
         if missing_config: issues.append({"stage":stage,"type":"configuration","message":"Missing or invalid project settings: "+", ".join(missing_config)})
         stage_results.append({"stage":stage,"ready":not (missing or missing_config or (stage in ("lint","simulate","synthesize") and not rtl) or (stage in ("simulate","verify_netlist") and not tb)),"required_tools":list(required),"missing_tools":missing,"missing_config":missing_config})
-    return {"version":"3.0.0","project_id":pid,"project_path":str(root),"top":request.top,"rtl_sources":rtl,"testbench_sources":tb,"stages":stage_results,"issues":issues,"ready":not issues,"note":"Preflight checks executable presence and project configuration; it does not prove tool compatibility or successful execution."}
+    return {"version":"3.0.1","project_id":pid,"project_path":str(root),"top":request.top,"rtl_sources":rtl,"testbench_sources":tb,"stages":stage_results,"issues":issues,"ready":not issues,"note":"Preflight checks executable presence and project configuration; it does not prove tool compatibility or successful execution."}
 
 @app.post("/projects/{pid}/flow")
 def flow(pid:int,f:FlowReq):
@@ -384,3 +384,4 @@ def export(pid:int):
     root=Path(project(pid)["path"])
     z=shutil.make_archive(str(Path(tempfile.mkdtemp())/root.name),"zip",root)
     return FileResponse(z,filename=root.name+".zip")
+
