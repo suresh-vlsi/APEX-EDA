@@ -1,6 +1,9 @@
 ﻿name: APEX EDA v3.0.1 Windows Build
 
 on:
+  push:
+    branches:
+      - feature/windows-desktop-installer
   workflow_dispatch:
 
 permissions:
@@ -58,4 +61,5 @@ jobs:
           path: frontend/src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 14
+
 
