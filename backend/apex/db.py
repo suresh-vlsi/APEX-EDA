@@ -1,9 +1,19 @@
-"""SQLite persistence with explicit transactions and stable project identity."""
+﻿"""SQLite persistence with explicit transactions and stable project identity."""
 import os
 import sqlite3
 from pathlib import Path
 
-DB = Path(os.environ.get("APEX_DB", Path.home() / ".apex-eda" / "apex.db")).expanduser()
+DATA_DIR = Path(
+    os.environ.get(
+        "APEX_DATA_DIR",
+        Path.home() / ".apex-eda"
+    )
+).expanduser()
+
+DB = Path(
+    os.environ.get("APEX_DB", DATA_DIR / "apex.db")
+).expanduser()
+
 
 def conn():
     DB.parent.mkdir(parents=True, exist_ok=True)
@@ -26,6 +36,7 @@ def conn():
         duration REAL NOT NULL,
         run_dir TEXT NOT NULL UNIQUE
     );
-    CREATE INDEX IF NOT EXISTS idx_runs_project_started ON runs(project_id, started DESC);
+    CREATE INDEX IF NOT EXISTS idx_runs_project_started
+        ON runs(project_id, started DESC);
     """)
     return c

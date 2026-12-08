@@ -40,3 +40,8 @@ frontend/.env.*.local
 *.pre-pdn-fix
 *.pre_sky130
 backend/.history*
+
+# APEX EDA v3.0.1 build artifacts
+/backend/build/
+/backend/dist/
+/frontend/src-tauri/target/
