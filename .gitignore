@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+
+# Generated physical-design runs and artifacts
+runs/
+orfs-work/
+*.gds
+*.def
+*.odb
+*.vcd
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local frontend configuration
+frontend/.env.local
+frontend/.env.*.local
+
+# Development backups and temporary files
+*.pre-pdn-fix
+*.pre_sky130
+backend/.history*

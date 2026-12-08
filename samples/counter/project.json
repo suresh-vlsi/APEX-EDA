@@ -1,0 +1,12 @@
+{
+  "name": "counter",
+  "apex": "3.0.0-dev.0",
+  "tb_top": "counter_tb",
+  "flow": [
+    "lint",
+    "simulate",
+    "synthesize",
+    "verify_netlist"
+  ],
+  "sdc": "constraints/counter.sdc"
+}

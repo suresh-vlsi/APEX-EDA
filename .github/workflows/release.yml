@@ -1,0 +1,47 @@
+name: release
+on: { push: { tags: ["v*"] }, workflow_dispatch: {} }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r backend/requirements.txt pytest httpx && cd backend && python -m pytest -q
+  build:
+    needs: test
+    strategy: { matrix: { os: [ubuntu-22.04, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: SBOM
+        run: pip install cyclonedx-bom && cyclonedx-py requirements backend/requirements.txt --of JSON -o sbom.json
+      - name: Build backend sidecar
+        shell: bash
+        run: |
+          pip install -r backend/requirements.txt pyinstaller
+          cd backend && pyinstaller --onefile --name apex-backend apex/__main__.py && cd ..
+          T=$(rustc -vV | sed -n 's/host: //p'); mkdir -p frontend/src-tauri/binaries
+          EXT=""; [ "$RUNNER_OS" = "Windows" ] && EXT=".exe"
+          cp backend/dist/apex-backend$EXT frontend/src-tauri/binaries/apex-backend-$T$EXT
+      - name: Build desktop app
+        shell: bash
+        run: cd frontend && npm install && npx tauri icon app-icon.png && npx tauri build
+      - name: Portable ZIP (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive frontend/src-tauri/target/release/apex-eda.exe, frontend/src-tauri/target/release/apex-backend.exe, THIRD_PARTY_NOTICES.md -DestinationPath apex-eda-portable-win.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apex-${{ matrix.os }}
+          path: |
+            frontend/src-tauri/target/release/bundle/**/*
+            apex-eda-portable-win.zip
+            sbom.json
