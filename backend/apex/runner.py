@@ -1,4 +1,4 @@
-"""Run manager with unique run IDs, manifests and bounded process execution."""
+﻿"""Run manager with unique run IDs, manifests and bounded process execution."""
 import hashlib, json, re, subprocess, time, uuid, os, platform
 from pathlib import Path
 from . import tools, execenv
@@ -57,7 +57,7 @@ def run_stage(root: Path, stage: str, src: list, top: str, cfg: dict):
             "started":started,"platform":platform.platform(),"python":platform.python_version(),
             "execution":{k:env.get(k) for k in ("mode","docker_image","wsl_distribution")},
             "project_config":cfg,
-            "sources":{str(s.relative_to(root)): _hash(s) for s in src},
+            "sources":{str(s.relative_to(root)).replace("\\", "/"): _hash(s) for s in src},
             "tools":{t:tools.version(t) for t in needed},
             "commands":cmds,"timeout_seconds":DEFAULT_TIMEOUT,
         }
@@ -111,3 +111,4 @@ def run_stage(root: Path, stage: str, src: list, top: str, cfg: dict):
     (out/"run.log").write_text(log_text,encoding="utf-8")
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2,default=str),encoding="utf-8")
     return out,status,duration,started,manifest["metrics"]
+

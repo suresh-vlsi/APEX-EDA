@@ -1,4 +1,4 @@
-import json, tempfile, uuid, pytest
+﻿import json, tempfile, uuid, pytest
 from pathlib import Path
 from fastapi.testclient import TestClient
 from apex.main import app
@@ -9,7 +9,7 @@ def mk():
     parent=tempfile.mkdtemp()
     return c.post("/projects",json={"name":"t"+uuid.uuid4().hex[:8],"path":parent}).json()
 
-def test_health(): assert c.get("/health").json()["version"]=="3.0.0"
+def test_health(): assert c.get("/health").json()["version"]=="3.0.1"
 def test_tools(): assert any(t["name"]=="yosys" for t in c.get("/tools").json())
 def test_traversal_rejected():
     p=mk(); assert c.get(f"/projects/{p['id']}/file",params={"rel":"../../etc/passwd"}).status_code==400
@@ -139,7 +139,12 @@ def test_project_explorer_lists_empty_and_nested_directories():
 def test_project_explorer_directory_listing_excludes_symlink_escape():
     p = mk(); root = Path(p["path"])
     outside = Path(tempfile.mkdtemp())
-    (root / "external_link").symlink_to(outside, target_is_directory=True)
+    try:
+        (root / "external_link").symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink privilege is unavailable")
+        raise
     response = c.get(f"/projects/{p['id']}/directories")
     assert response.status_code == 200
     assert "external_link" not in response.json()
@@ -352,7 +357,7 @@ def test_preflight_rejects_invalid_top():
 def test_new_project_metadata_uses_current_release_version():
     p=mk()
     cfg=json.loads((Path(p["path"])/"project.json").read_text())
-    assert cfg["apex"]=="3.0.0"
+    assert cfg["apex"]=="3.0.1"
 
 
 def test_sta_metrics_classifies_liberty_warning_as_pass_with_warnings():
@@ -486,3 +491,5 @@ def test_verify_netlist_rejects_sky130_without_models(tmp_path):
 
     with pytest.raises(ValueError, match="simulation_models"):
         verify_netlist([tb], "counter", out, {"tb_top": "counter_tb"})
+
+

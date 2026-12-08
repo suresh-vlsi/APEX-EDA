@@ -78,7 +78,7 @@ def create(p:NewProject):
     try:
         root.mkdir(parents=False)
         for d in ("rtl","tb","constraints","runs"): (root/d).mkdir()
-        (root/"project.json").write_text(json.dumps({"name":p.name,"apex":"3.0.0","flow":["lint","simulate","synthesize"]},indent=2),encoding="utf-8")
+        (root/"project.json").write_text(json.dumps({"name":p.name,"apex":"3.0.1","flow":["lint","simulate","synthesize"]},indent=2),encoding="utf-8")
         with db.conn() as c: cur=c.execute("INSERT INTO projects(name,path) VALUES(?,?)",(p.name,str(root)))
         return {"id":cur.lastrowid,"name":p.name,"path":str(root)}
     except FileExistsError: raise HTTPException(409,"project directory already exists")
@@ -384,4 +384,5 @@ def export(pid:int):
     root=Path(project(pid)["path"])
     z=shutil.make_archive(str(Path(tempfile.mkdtemp())/root.name),"zip",root)
     return FileResponse(z,filename=root.name+".zip")
+
 
