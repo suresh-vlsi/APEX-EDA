@@ -1,4 +1,4 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+﻿#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::sync::Mutex;
 use tauri::Manager;
@@ -46,7 +46,11 @@ fn main() {
     app.run(|handle, event| {
         if let tauri::RunEvent::Exit = event {
             let state = handle.state::<BackendProcess>();
-            if let Some(child) = state.0.lock().unwrap().take() {
+            let child = {
+                let mut guard = state.0.lock().unwrap();
+                guard.take()
+            };
+            if let Some(child) = child {
                 let _ = child.kill();
             }
         }
